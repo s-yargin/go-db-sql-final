@@ -50,8 +50,9 @@ func TestAddGetDelete(t *testing.T) {
 	// проверьте, что значения всех полей в полученном объекте совпадают со значениями полей в переменной parcel
 	got, err := store.Get(id)
 	require.NoError(t, err)
+	parcel.Number = id
 
-	assert.Equal(t, got.Number, id)
+	assert.Equal(t, got.Number, parcel.Number)
 	assert.Equal(t, got.Client, parcel.Client)
 	assert.Equal(t, got.Status, parcel.Status)
 	assert.Equal(t, got.Address, parcel.Address)
@@ -64,7 +65,7 @@ func TestAddGetDelete(t *testing.T) {
 	require.NoError(t, err)
 
 	got, err = store.Get(id)
-	require.Equal(t, sql.ErrNoRows, err)
+	require.ErrorIs(t, err, sql.ErrNoRows)
 	require.Empty(t, got)
 }
 
@@ -124,8 +125,10 @@ func TestSetStatus(t *testing.T) {
 	// получите добавленную посылку и убедитесь, что статус обновился
 	got, err := store.Get(id)
 	require.NoError(t, err)
+	parcel.Status = ParcelStatusSent
 
-	assert.Equal(t, got.Status, ParcelStatusSent)
+	assert.Equal(t, got.Status, parcel.Status)
+	assert.Equal(t, got.Address, parcel.Address)
 }
 
 // TestGetByClient проверяет получение посылок по идентификатору клиента
